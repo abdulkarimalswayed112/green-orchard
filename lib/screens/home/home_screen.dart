@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import '../../core/api_error.dart';
 import '../../core/theme.dart';
 import '../../models/category.dart';
 import '../../models/product.dart';
+import '../../models/product_sort.dart';
+import '../../widgets/language_button.dart';
 import '../../models/vitrine.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
@@ -36,6 +39,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String? _categoryId;
   ProductFilter _filter = const ProductFilter();
+  ProductSort _sort = ProductSort.newest;
+  int _productsRequest = 0;
 
   bool _loadingHeader = true;
   bool _loadingProducts = true;
@@ -68,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadProducts() async {
+    final request = ++_productsRequest;
     setState(() => _loadingProducts = true);
     try {
       final list = await _catalog.getProducts(
@@ -76,21 +82,27 @@ class _HomeScreenState extends State<HomeScreen> {
         minPrice: _filter.minPrice,
         maxPrice: _filter.maxPrice,
         availableOnly: _filter.availableOnly,
+        sort: _sort,
       );
-      if (mounted) {
+      if (mounted && request == _productsRequest) {
         setState(() {
           _products = list;
           _error = null;
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted && request == _productsRequest) {
+        setState(() => _error = friendlyError(e));
+      }
     } finally {
-      if (mounted) setState(() => _loadingProducts = false);
+      if (mounted && request == _productsRequest) {
+        setState(() => _loadingProducts = false);
+      }
     }
   }
 
   void _onSearchChanged(String _) {
+    _productsRequest++; // Discard responses for the previous search immediately.
     setState(() {}); // show / hide the clear button
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), _loadProducts);
@@ -104,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.white,
       builder: (_) => FilterSheet(initial: _filter),
     );
-    if (result != null) {
+    if (result != null && mounted) {
       setState(() => _filter = result);
       _loadProducts();
     }
@@ -114,13 +126,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Log out?'),
+        title: Text(context.tr('Log out?')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(context.tr('Cancel'))),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(100, 44)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Log out'),
+            child: Text(context.tr('Log out')),
           ),
         ],
       ),
@@ -144,10 +158,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Discover'),
+        title: Text(context.tr('Discover')),
         actions: [
+          const LanguageButton(),
           IconButton(
-            tooltip: 'Log out',
+            tooltip: context.tr('Log out'),
             onPressed: _logout,
             icon: const Icon(Icons.logout_rounded),
           ),
@@ -156,7 +171,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _loadingHeader
           ? const LoadingView()
           : (_vitrine == null)
-              ? ErrorView(message: _error ?? 'Store not found', onRetry: _loadAll)
+              ? ErrorView(
+                  message: _error ?? context.tr('Store not found'),
+                  onRetry: _loadAll)
               : RefreshIndicator(
                   color: AppColors.leaf,
                   onRefresh: _loadAll,
@@ -168,6 +185,27 @@ class _HomeScreenState extends State<HomeScreen> {
                           VitrineHeader(vitrine: _vitrine!),
                           const SizedBox(height: 16),
                           _searchBar(),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<ProductSort>(
+                            initialValue: _sort,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: context.tr('Sort products'),
+                              prefixIcon: const Icon(Icons.sort_rounded),
+                            ),
+                            items: [
+                              for (final sort in ProductSort.values)
+                                DropdownMenuItem(
+                                  value: sort,
+                                  child: Text(context.tr(sort.label)),
+                                ),
+                            ],
+                            onChanged: (sort) {
+                              if (sort == null || sort == _sort) return;
+                              setState(() => _sort = sort);
+                              _loadProducts();
+                            },
+                          ),
                           const SizedBox(height: 14),
                         ]),
                       ),
@@ -177,11 +215,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         sliver: SliverToBoxAdapter(
                           child: Row(
                             children: [
-                              Text('Fresh today', style: t.titleLarge),
+                              Text(context.tr('Fresh today'),
+                                  style: t.titleLarge),
                               const Spacer(),
                               if (!_loadingProducts)
-                                Text('${_products.length} items',
-                                    style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                                Text(
+                                    context.tr('{count} items',
+                                        {'count': _products.length}),
+                                    style: t.bodySmall
+                                        ?.copyWith(color: AppColors.muted)),
                             ],
                           ),
                         ),
@@ -202,15 +244,16 @@ class _HomeScreenState extends State<HomeScreen> {
               onChanged: _onSearchChanged,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search fruits, juices…',
+                hintText: context.tr('Search fruits, juices…'),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: context.tr('Clear search'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () {
                           _search.clear();
+                          _debounce?.cancel();
                           _loadProducts();
                         },
                       ),
@@ -223,12 +266,13 @@ class _HomeScreenState extends State<HomeScreen> {
             smallSize: 10,
             backgroundColor: AppColors.citrus,
             child: IconButton.filled(
-              tooltip: 'Filters',
+              tooltip: context.tr('Filters'),
               style: IconButton.styleFrom(
                 backgroundColor: AppColors.leafTint,
                 foregroundColor: AppColors.leaf,
                 minimumSize: const Size(54, 54),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: _openFilters,
               icon: const Icon(Icons.tune_rounded),
@@ -239,8 +283,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _categoryChips() {
     final chips = <(String?, String)>[
-      (null, 'All'),
-      ..._categories.map((c) => (c.id, c.name)),
+      (null, context.tr('All')),
+      ..._categories.map((c) => (c.id, context.strings.categoryName(c.name))),
     ];
     return SizedBox(
       height: 42,
@@ -276,7 +320,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _productsSlivers() {
     if (_loadingProducts) {
-      return const [SliverFillRemaining(hasScrollBody: false, child: LoadingView())];
+      return const [
+        SliverFillRemaining(hasScrollBody: false, child: LoadingView())
+      ];
     }
     if (_error != null) {
       return [
@@ -287,13 +333,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ];
     }
     if (_products.isEmpty) {
-      return const [
+      return [
         SliverFillRemaining(
           hasScrollBody: false,
           child: EmptyView(
             icon: Icons.search_off_rounded,
-            title: 'No products found',
-            subtitle: 'Try another word or clear the filters.',
+            title: context.tr('No products found'),
+            subtitle: context.tr('Try another word or clear the filters.'),
           ),
         ),
       ];

@@ -1,3 +1,4 @@
+import '../core/localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -24,11 +25,13 @@ class QuantityStepper extends StatelessWidget {
           child: IconButton(
             style: IconButton.styleFrom(
               backgroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             padding: EdgeInsets.zero,
             tooltip: label,
-            onPressed: enabled && onChanged != null ? () => onChanged!(next) : null,
+            onPressed:
+                enabled && onChanged != null ? () => onChanged!(next) : null,
             icon: Icon(icon, size: 18, color: AppColors.ink),
           ),
         );
@@ -42,14 +45,17 @@ class QuantityStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          btn(Icons.remove_rounded, 'Decrease quantity', value - 1, value > min),
+          btn(Icons.remove_rounded, context.tr('Decrease quantity'), value - 1,
+              value > min),
           SizedBox(
             width: 30,
             child: Text('$value',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           ),
-          btn(Icons.add_rounded, 'Increase quantity', value + 1, true),
+          btn(Icons.add_rounded, context.tr('Increase quantity'), value + 1,
+              true),
         ],
       ),
     );

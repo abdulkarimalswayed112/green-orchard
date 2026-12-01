@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../core/localization.dart';
 import '../models/order.dart';
 
 class StatusBadge extends StatelessWidget {
@@ -18,9 +19,11 @@ class StatusBadge extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-      child: Text(status,
-          style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+      decoration:
+          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+      child: Text(context.tr(status),
+          style:
+              TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
     );
   }
 }
@@ -40,7 +43,8 @@ class StatusTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final current = orderStatuses.indexOf(status).clamp(0, orderStatuses.length - 1);
+    final current =
+        orderStatuses.indexOf(status).clamp(0, orderStatuses.length - 1);
     final t = Theme.of(context).textTheme;
 
     return Column(
@@ -54,13 +58,16 @@ class StatusTimeline extends StatelessWidget {
                   width: 24,
                   child: Column(
                     children: [
-                      _Dot(done: i < current || (i == current && i == orderStatuses.length - 1),
+                      _Dot(
+                          done: i < current ||
+                              (i == current && i == orderStatuses.length - 1),
                           active: i == current),
                       if (i < orderStatuses.length - 1)
                         Expanded(
                           child: Container(
                             width: 2,
-                            color: i < current ? AppColors.leaf : AppColors.line,
+                            color:
+                                i < current ? AppColors.leaf : AppColors.line,
                           ),
                         ),
                     ],
@@ -73,13 +80,18 @@ class StatusTimeline extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(orderStatuses[i],
+                        Text(context.tr(orderStatuses[i]),
                             style: t.titleSmall?.copyWith(
-                              fontWeight: i <= current ? FontWeight.w700 : FontWeight.w500,
-                              color: i <= current ? AppColors.ink : AppColors.muted,
+                              fontWeight: i <= current
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: i <= current
+                                  ? AppColors.ink
+                                  : AppColors.muted,
                             )),
-                        Text(_subtitles[orderStatuses[i]]!,
-                            style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                        Text(context.tr(_subtitles[orderStatuses[i]]!),
+                            style:
+                                t.bodySmall?.copyWith(color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -104,7 +116,8 @@ class _Dot extends StatelessWidget {
       return Container(
         width: 24,
         height: 24,
-        decoration: const BoxDecoration(color: AppColors.leaf, shape: BoxShape.circle),
+        decoration:
+            const BoxDecoration(color: AppColors.leaf, shape: BoxShape.circle),
         child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
       );
     }

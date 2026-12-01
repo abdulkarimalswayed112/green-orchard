@@ -1,3 +1,4 @@
+import '../core/localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
@@ -48,13 +49,14 @@ class ProductCard extends StatelessWidget {
                           left: 6,
                           bottom: 6,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.ink,
                               borderRadius: BorderRadius.circular(99),
                             ),
-                            child: const Text('Out of stock',
-                                style: TextStyle(
+                            child: Text(context.tr('Out of stock'),
+                                style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700)),
@@ -71,16 +73,21 @@ class ProductCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Text(money(product.price),
+                    Text(
+                        money(product.price,
+                            locale: Localizations.localeOf(context).toString()),
                         style: t.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700, color: AppColors.leaf)),
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.leaf)),
                     const Spacer(),
                     if (product.categoryName != null)
                       Flexible(
-                        child: Text(product.categoryName!,
+                        child: Text(
+                            context.strings.categoryName(product.categoryName!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                            style:
+                                t.bodySmall?.copyWith(color: AppColors.muted)),
                       ),
                   ],
                 ),

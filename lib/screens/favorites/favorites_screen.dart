@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,10 +21,10 @@ class FavoritesScreen extends StatelessWidget {
     } else if (favs.error != null && favs.items.isEmpty) {
       body = ErrorView(message: favs.error!, onRetry: favs.load);
     } else if (favs.items.isEmpty) {
-      body = const EmptyView(
+      body = EmptyView(
         icon: Icons.favorite_border_rounded,
-        title: 'No favorites yet',
-        subtitle: 'Tap the heart on any product to save it here.',
+        title: context.tr('No favorites yet'),
+        subtitle: context.tr('Tap the heart on any product to save it here.'),
       );
     } else {
       body = GridView.builder(
@@ -35,7 +36,7 @@ class FavoritesScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Favorites')),
+      appBar: AppBar(title: Text(context.tr('Favorites'))),
       body: RefreshIndicator(
         color: AppColors.leaf,
         onRefresh: favs.load,

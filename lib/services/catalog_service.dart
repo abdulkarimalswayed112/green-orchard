@@ -2,11 +2,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/category.dart';
 import '../models/product.dart';
+import '../models/product_sort.dart';
 import '../models/vitrine.dart';
 
 /// FR2–FR5 — vitrine, categories, products, search & filter, details.
 class CatalogService {
-  final _db = Supabase.instance.client;
+  CatalogService({SupabaseClient? client})
+      : _db = client ?? Supabase.instance.client;
+
+  final SupabaseClient _db;
 
   /// RLS returns exactly one vitrine: our group's (GET /rest/v1/vitrines).
   Future<Vitrine> getVitrine() async {
@@ -31,16 +35,21 @@ class CatalogService {
     double? minPrice,
     double? maxPrice,
     bool availableOnly = false,
+    ProductSort sort = ProductSort.newest,
   }) async {
     var query = _db.from('products').select('*, category:categories(name)');
 
-    if (search != null && search.isNotEmpty) query = query.ilike('name', '%$search%');
+    if (search != null && search.isNotEmpty) {
+      query = query.ilike('name', '%$search%');
+    }
     if (categoryId != null) query = query.eq('category_id', categoryId);
     if (minPrice != null) query = query.gte('price', minPrice);
     if (maxPrice != null) query = query.lte('price', maxPrice);
     if (availableOnly) query = query.eq('is_available', true);
 
-    final data = await query.order('created_at', ascending: false);
+    final data = await query
+        .order(sort.column, ascending: sort.ascending)
+        .order('id', ascending: true); // Stable order for equal values.
     return data.map(Product.fromJson).toList();
   }
 

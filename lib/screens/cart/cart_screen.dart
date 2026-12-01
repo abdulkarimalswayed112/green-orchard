@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,7 +18,8 @@ class CartScreen extends StatelessWidget {
 
   const CartScreen({super.key, required this.onOrderSubmitted});
 
-  Future<void> _guard(BuildContext context, Future<void> Function() action) async {
+  Future<void> _guard(
+      BuildContext context, Future<void> Function() action) async {
     try {
       await action();
     } catch (e) {
@@ -25,14 +27,17 @@ class CartScreen extends StatelessWidget {
     }
   }
 
-  Future<bool> _confirm(BuildContext context, String title, String body, String ok) async =>
+  Future<bool> _confirm(
+          BuildContext context, String title, String body, String ok) async =>
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(title),
           content: Text(body),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(context.tr('Cancel'))),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
               onPressed: () => Navigator.pop(ctx, true),
@@ -46,10 +51,15 @@ class CartScreen extends StatelessWidget {
   Future<void> _submit(BuildContext context, Cart cart) async {
     final ok = await _confirm(
       context,
-      'Submit order?',
-      'Your ${cart.totalItems} items (${money(cart.totalPrice)}) will be sent to the seller. '
-          'No online payment is needed.',
-      'Submit',
+      context.tr('Submit order?'),
+      context.tr(
+          'Your {count} items ({total}) will be sent to the seller. No online payment is needed.',
+          {
+            'count': cart.totalItems,
+            'total': money(cart.totalPrice,
+                locale: Localizations.localeOf(context).toString())
+          }),
+      context.tr('Submit'),
     );
     if (!ok || !context.mounted) return;
 
@@ -60,12 +70,16 @@ class CartScreen extends StatelessWidget {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.check_circle_rounded, color: AppColors.leaf, size: 48),
-          title: const Text('Order submitted'),
-          content: Text('Order ${shortId(order.id)} is now Pending. '
-              'You\'ll see it update as the seller accepts and prepares it.'),
+          icon: const Icon(Icons.check_circle_rounded,
+              color: AppColors.leaf, size: 48),
+          title: Text(context.tr('Order submitted')),
+          content: Text(context.tr(
+              "Order {id} is now Pending. You'll see it update as the seller accepts and prepares it.",
+              {'id': shortId(order.id)})),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(context.tr('Close'))),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(130, 44)),
               onPressed: () {
@@ -74,7 +88,7 @@ class CartScreen extends StatelessWidget {
                   builder: (_) => OrderDetailsScreen(orderId: order.id),
                 ));
               },
-              child: const Text('Track order'),
+              child: Text(context.tr('Track order')),
             ),
           ],
         ),
@@ -94,12 +108,14 @@ class CartScreen extends StatelessWidget {
     if (provider.loading) {
       body = const LoadingView();
     } else if (cart == null) {
-      body = ErrorView(message: provider.error ?? 'Couldn\'t load your cart', onRetry: provider.load);
+      body = ErrorView(
+          message: provider.error ?? context.tr('Couldn\'t load your cart'),
+          onRetry: provider.load);
     } else if (cart.isEmpty) {
-      body = const EmptyView(
+      body = EmptyView(
         icon: Icons.shopping_basket_outlined,
-        title: 'Your cart is empty',
-        subtitle: 'Add fresh produce from the Home tab.',
+        title: context.tr('Your cart is empty'),
+        subtitle: context.tr('Add fresh produce from the Home tab.'),
       );
     } else {
       body = Column(
@@ -114,15 +130,19 @@ class CartScreen extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, i) {
                   if (i == 0) {
-                    return Text('From Green Orchard Market · ${cart.totalItems} items',
+                    return Text(
+                        context.tr('From Green Orchard Market · {count} items',
+                            {'count': cart.totalItems}),
                         style: t.bodySmall?.copyWith(color: AppColors.muted));
                   }
                   final item = cart.items[i - 1];
                   return _CartTile(
                     item: item,
                     busy: provider.busy,
-                    onQty: (q) => _guard(context, () => provider.setQuantity(item, q)),
-                    onRemove: () => _guard(context, () => provider.remove(item)),
+                    onQty: (q) =>
+                        _guard(context, () => provider.setQuantity(item, q)),
+                    onRemove: () =>
+                        _guard(context, () => provider.remove(item)),
                   );
                 },
               ),
@@ -139,7 +159,7 @@ class CartScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My cart'),
+        title: Text(context.tr('My cart')),
         actions: [
           if (cart != null && !cart.isEmpty)
             TextButton(
@@ -147,13 +167,17 @@ class CartScreen extends StatelessWidget {
               onPressed: provider.busy
                   ? null
                   : () async {
-                      if (await _confirm(context, 'Clear cart?',
-                              'All items will be removed.', 'Clear') &&
+                      if (await _confirm(
+                              context,
+                              context.tr('Clear cart?'),
+                              context.tr('All items will be removed.'),
+                              context.tr('Clear')) &&
                           context.mounted) {
                         _guard(context, provider.clear);
                       }
                     },
-              child: const Text('Clear all', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(context.tr('Clear all'),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
         ],
       ),
@@ -179,53 +203,65 @@ class _CartTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              ProductImage(url: item.imageUrl, width: 68, height: 68, iconSize: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    Text('${money(item.price)} each',
-                        style: t.bodySmall?.copyWith(color: AppColors.muted)),
-                    const SizedBox(height: 4),
-                    item.isAvailable
-                        ? Text(money(item.subtotal),
-                            style: t.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w700, color: AppColors.leaf))
-                        : Text('Out of stock — remove to submit',
-                            style: t.bodySmall?.copyWith(
-                                color: AppColors.danger, fontWeight: FontWeight.w700)),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            ProductImage(
+                url: item.imageUrl, width: 68, height: 68, iconSize: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(
-                    tooltip: 'Remove ${item.name}',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: busy ? null : onRemove,
-                    icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),
-                  ),
-                  QuantityStepper(
-                    value: item.quantity,
-                    min: 1,
-                    buttonSize: 32,
-                    onChanged: busy ? null : onQty,
-                  ),
+                  Text(item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                      context.tr('{price} each', {
+                        'price': money(item.price,
+                            locale: Localizations.localeOf(context).toString())
+                      }),
+                      style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                  const SizedBox(height: 4),
+                  item.isAvailable
+                      ? Text(
+                          money(item.subtotal,
+                              locale:
+                                  Localizations.localeOf(context).toString()),
+                          style: t.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.leaf))
+                      : Text(context.tr('Out of stock — remove to submit'),
+                          style: t.bodySmall?.copyWith(
+                              color: AppColors.danger,
+                              fontWeight: FontWeight.w700)),
                 ],
               ),
-            ],
-          ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                IconButton(
+                  tooltip: context.tr('Remove {name}', {'name': item.name}),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: busy ? null : onRemove,
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: AppColors.danger),
+                ),
+                QuantityStepper(
+                  value: item.quantity,
+                  min: 1,
+                  buttonSize: 32,
+                  onChanged: busy ? null : onQty,
+                ),
+              ],
+            ),
+          ],
         ),
+      ),
     );
   }
 }
@@ -235,7 +271,8 @@ class _Summary extends StatelessWidget {
   final bool busy;
   final VoidCallback onSubmit;
 
-  const _Summary({required this.cart, required this.busy, required this.onSubmit});
+  const _Summary(
+      {required this.cart, required this.busy, required this.onSubmit});
 
   @override
   Widget build(BuildContext context) {
@@ -253,15 +290,20 @@ class _Summary extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(children: [
-              Text('Estimated total', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.tr('Estimated total'),
+                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text(money(cart.totalPrice),
+              Text(
+                  money(cart.totalPrice,
+                      locale: Localizations.localeOf(context).toString()),
                   style: t.headlineSmall?.copyWith(color: AppColors.leaf)),
             ]),
             const SizedBox(height: 4),
             Align(
-              alignment: Alignment.centerLeft,
-              child: Text('No online payment — the seller confirms your request.',
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                  context.tr(
+                      'No online payment — the seller confirms your request.'),
                   style: t.bodySmall?.copyWith(color: AppColors.muted)),
             ),
             const SizedBox(height: 14),
@@ -271,8 +313,9 @@ class _Summary extends StatelessWidget {
                   ? const SizedBox(
                       width: 22,
                       height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                  : const Text('Submit order'),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.4, color: Colors.white))
+                  : Text(context.tr('Submit order')),
             ),
           ],
         ),
