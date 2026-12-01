@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api_error.dart';
@@ -61,12 +62,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
     if (_loading) {
       body = const LoadingView();
     } else if (_orders == null) {
-      body = ErrorView(message: _error ?? 'Couldn\'t load orders', onRetry: _load);
+      body = ErrorView(
+          message: _error ?? context.tr('Couldn\'t load orders'),
+          onRetry: _load);
     } else if (_orders!.isEmpty) {
-      body = const EmptyView(
+      body = EmptyView(
         icon: Icons.receipt_long_outlined,
-        title: 'No orders yet',
-        subtitle: 'Orders you submit from your cart will show up here.',
+        title: context.tr('No orders yet'),
+        subtitle:
+            context.tr('Orders you submit from your cart will show up here.'),
       );
     } else {
       body = ListView.separated(
@@ -88,17 +92,18 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My orders'),
+        title: Text(context.tr('My orders')),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
       ),
       body: body is ListView
-          ? RefreshIndicator(color: AppColors.leaf, onRefresh: _load, child: body)
+          ? RefreshIndicator(
+              color: AppColors.leaf, onRefresh: _load, child: body)
           : body,
     );
   }
@@ -125,18 +130,32 @@ class _OrderTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Order ${shortId(order.id)}',
-                        style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(context.tr('Order {id}', {'id': shortId(order.id)}),
+                        style: t.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text('${niceDate(order.createdAt)}\n'
-                        '${order.itemCount} items · ${money(order.totalAmount)}',
-                        style: t.bodySmall?.copyWith(color: AppColors.muted, height: 1.5)),
+                    Text(
+                        context.tr('{date}\n{count} items · {total}', {
+                          'date': niceDate(order.createdAt,
+                              locale:
+                                  Localizations.localeOf(context).toString()),
+                          'count': order.itemCount,
+                          'total': money(order.totalAmount,
+                              locale:
+                                  Localizations.localeOf(context).toString())
+                        }),
+                        style: t.bodySmall
+                            ?.copyWith(color: AppColors.muted, height: 1.5)),
                   ],
                 ),
               ),
               StatusBadge(status: order.status),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+              Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  color: AppColors.muted),
             ],
           ),
         ),

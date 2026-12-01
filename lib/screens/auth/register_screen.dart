@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -36,7 +37,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Back to the root; if a session exists, it is already MainShell.
       Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (_) {
-      if (mounted) showMessage(context, auth.error ?? 'Registration failed');
+      if (mounted) {
+        showMessage(context, auth.error ?? context.tr('Registration failed'));
+      }
     }
   }
 
@@ -54,7 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     const gap = SizedBox(height: 14);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
+      appBar: AppBar(title: Text(context.tr('Create account'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -67,31 +70,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Full name'),
-                  validator: (v) =>
-                      (v == null || v.trim().length < 3) ? 'Enter your full name' : null,
+                  decoration:
+                      InputDecoration(labelText: context.tr('Full name')),
+                  validator: (v) => (v == null || v.trim().length < 3)
+                      ? context.tr('Enter your full name')
+                      : null,
                 ),
                 gap,
                 TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
+                  textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Email'),
-                  validator: validateEmail,
+                  decoration: InputDecoration(labelText: context.tr('Email')),
+                  validator: (v) => validateEmail(context, v),
                 ),
                 gap,
                 TextFormField(
                   controller: _phone,
                   keyboardType: TextInputType.phone,
+                  textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                      labelText: 'Phone (optional)', hintText: '+9665XXXXXXXX'),
+                  decoration: InputDecoration(
+                      labelText: context.tr('Phone (optional)'),
+                      hintText: '+9665XXXXXXXX'),
                   validator: (v) {
                     final value = v?.trim() ?? '';
                     if (value.isEmpty) return null;
                     return RegExp(r'^\+?\d{9,15}$').hasMatch(value)
                         ? null
-                        : 'Enter a valid phone number';
+                        : context.tr('Enter a valid phone number');
                   },
                 ),
                 gap,
@@ -99,8 +107,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _password,
                   obscureText: true,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Password'),
-                  validator: validatePassword,
+                  decoration:
+                      InputDecoration(labelText: context.tr('Password')),
+                  validator: (v) => validatePassword(context, v),
                 ),
                 gap,
                 TextFormField(
@@ -108,8 +117,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   obscureText: true,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
-                  decoration: const InputDecoration(labelText: 'Confirm password'),
-                  validator: (v) => v != _password.text ? 'Passwords don\'t match' : null,
+                  decoration: InputDecoration(
+                      labelText: context.tr('Confirm password')),
+                  validator: (v) => v != _password.text
+                      ? context.tr('Passwords don\'t match')
+                      : null,
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
@@ -118,9 +130,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child:
-                              CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : const Text('Create account'),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.4, color: Colors.white))
+                      : Text(context.tr('Create account')),
                 ),
               ],
             ),

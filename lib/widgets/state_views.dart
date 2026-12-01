@@ -1,3 +1,4 @@
+import '../core/localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -24,13 +25,15 @@ class ErrorView extends StatelessWidget {
     return _Centered(
       icon: offline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
       iconColor: AppColors.danger,
-      title: offline ? 'You\'re offline' : 'Couldn\'t load this',
-      subtitle: message,
+      title: offline
+          ? context.tr('You\'re offline')
+          : context.tr('Couldn\'t load this'),
+      subtitle: context.tr(message),
       action: FilledButton.icon(
         style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
         onPressed: onRetry,
         icon: const Icon(Icons.refresh_rounded),
-        label: const Text('Try again'),
+        label: Text(context.tr('Try again')),
       ),
     );
   }
@@ -108,8 +111,10 @@ class _Centered extends StatelessWidget {
   }
 }
 
-void showMessage(BuildContext context, String message, {SnackBarAction? action}) {
+void showMessage(BuildContext context, String message,
+    {SnackBarAction? action}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), action: action));
+    ..showSnackBar(
+        SnackBar(content: Text(context.tr(message)), action: action));
 }

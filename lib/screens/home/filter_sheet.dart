@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -7,7 +8,8 @@ class ProductFilter {
   final double? maxPrice;
   final bool availableOnly;
 
-  const ProductFilter({this.minPrice, this.maxPrice, this.availableOnly = false});
+  const ProductFilter(
+      {this.minPrice, this.maxPrice, this.availableOnly = false});
 
   bool get isActive => minPrice != null || maxPrice != null || availableOnly;
 }
@@ -41,7 +43,7 @@ class _FilterSheetState extends State<FilterSheet> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final max = FilterSheet.maxSliderPrice;
+    const max = FilterSheet.maxSliderPrice;
 
     return SafeArea(
       child: Padding(
@@ -50,14 +52,19 @@ class _FilterSheetState extends State<FilterSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Filters', style: t.titleLarge),
+            Text(context.tr('Filters'), style: t.titleLarge),
             const SizedBox(height: 20),
             Row(
               children: [
-                Text('Price', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(context.tr('Price'),
+                    style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 const Spacer(),
                 Text(
-                  'SAR ${_range.start.round()} – ${_range.end.round()}${_range.end >= max ? '+' : ''}',
+                  context.tr('SAR {min} – {max}{plus}', {
+                    'min': _range.start.round(),
+                    'max': _range.end.round(),
+                    'plus': _range.end >= max ? '+' : '',
+                  }),
                   style: t.bodyMedium?.copyWith(color: AppColors.muted),
                 ),
               ],
@@ -74,8 +81,8 @@ class _FilterSheetState extends State<FilterSheet> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeColor: AppColors.leaf,
-              title: const Text('Available only'),
-              subtitle: const Text('Hide out-of-stock items'),
+              title: Text(context.tr('Available only')),
+              subtitle: Text(context.tr('Hide out-of-stock items')),
               value: _availableOnly,
               onChanged: (v) => setState(() => _availableOnly = v),
             ),
@@ -86,10 +93,12 @@ class _FilterSheetState extends State<FilterSheet> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(54),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
                     ),
-                    onPressed: () => Navigator.pop(context, const ProductFilter()),
-                    child: const Text('Reset'),
+                    onPressed: () =>
+                        Navigator.pop(context, const ProductFilter()),
+                    child: Text(context.tr('Reset')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -104,7 +113,7 @@ class _FilterSheetState extends State<FilterSheet> {
                         availableOnly: _availableOnly,
                       ),
                     ),
-                    child: const Text('Show results'),
+                    child: Text(context.tr('Show results')),
                   ),
                 ),
               ],

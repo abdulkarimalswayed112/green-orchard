@@ -1,3 +1,4 @@
+import '../core/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -25,8 +26,8 @@ class FavoriteButton extends StatelessWidget {
             await context.read<FavoritesProvider>().toggle(product);
           } catch (e) {
             if (context.mounted) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(friendlyError(e))));
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(context.tr(friendlyError(e)))));
             }
           }
         },
@@ -37,7 +38,9 @@ class FavoriteButton extends StatelessWidget {
             fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             color: fav ? AppColors.citrus : AppColors.muted,
             size: size * 0.48,
-            semanticLabel: fav ? 'Remove from favorites' : 'Add to favorites',
+            semanticLabel: fav
+                ? context.tr('Remove from favorites')
+                : context.tr('Add to favorites'),
           ),
         ),
       ),

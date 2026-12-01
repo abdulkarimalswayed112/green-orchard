@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -23,24 +24,30 @@ class VitrineHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Contact ${vitrine.name}', style: t.titleLarge),
+              Text(context.tr('Contact {name}', {'name': vitrine.name}),
+                  style: t.titleLarge),
               const SizedBox(height: 8),
               if (vitrine.contactPhone != null)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.call_outlined, color: AppColors.leaf),
-                  title: Text(vitrine.contactPhone!),
+                  leading:
+                      const Icon(Icons.call_outlined, color: AppColors.leaf),
+                  title: Text(vitrine.contactPhone!,
+                      textDirection: TextDirection.ltr),
                 ),
               if (vitrine.contactEmail != null)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.mail_outline_rounded, color: AppColors.leaf),
-                  title: Text(vitrine.contactEmail!),
+                  leading: const Icon(Icons.mail_outline_rounded,
+                      color: AppColors.leaf),
+                  title: Text(vitrine.contactEmail!,
+                      textDirection: TextDirection.ltr),
                 ),
               if (vitrine.address != null)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.place_outlined, color: AppColors.leaf),
+                  leading:
+                      const Icon(Icons.place_outlined, color: AppColors.leaf),
                   title: Text(vitrine.address!),
                 ),
             ],
@@ -61,14 +68,20 @@ class VitrineHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ProductImage(url: vitrine.logoUrl, width: 64, height: 64, radius: 18, iconSize: 30),
+          ProductImage(
+              url: vitrine.logoUrl,
+              width: 64,
+              height: 64,
+              radius: 18,
+              iconSize: 30),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(vitrine.name,
-                    style: t.titleLarge?.copyWith(color: Colors.white, fontSize: 19)),
+                    style: t.titleLarge
+                        ?.copyWith(color: Colors.white, fontSize: 19)),
                 const SizedBox(height: 2),
                 Text(vitrine.description,
                     maxLines: 2,
@@ -78,16 +91,24 @@ class VitrineHeader extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
-                        color: vitrine.isActive ? AppColors.leafTint : AppColors.citrusTint,
+                        color: vitrine.isActive
+                            ? AppColors.leafTint
+                            : AppColors.citrusTint,
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: Text(vitrine.isActive ? 'Open' : 'Closed',
+                      child: Text(
+                          vitrine.isActive
+                              ? context.tr('Open')
+                              : context.tr('Closed'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: vitrine.isActive ? AppColors.leafDark : AppColors.citrusDark,
+                            color: vitrine.isActive
+                                ? AppColors.leafDark
+                                : AppColors.citrusDark,
                           )),
                     ),
                     const SizedBox(width: 4),
@@ -98,8 +119,9 @@ class VitrineHeader extends StatelessWidget {
                       ),
                       onPressed: () => _showContact(context),
                       icon: const Icon(Icons.call_outlined, size: 16),
-                      label: const Text('Contact',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                      label: Text(context.tr('Contact'),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 13)),
                     ),
                   ],
                 ),

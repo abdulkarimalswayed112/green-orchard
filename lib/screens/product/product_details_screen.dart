@@ -1,3 +1,4 @@
+import '../../core/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -62,16 +63,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             leading: Padding(
               padding: const EdgeInsets.all(6),
               child: IconButton.filled(
-                tooltip: 'Back',
+                tooltip: context.tr('Back'),
                 style: IconButton.styleFrom(
-                    backgroundColor: Colors.white, foregroundColor: AppColors.ink),
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.ink),
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: FavoriteButton(product: p),
               ),
             ],
@@ -89,23 +91,34 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 spacing: 8,
                 children: [
                   if (p.categoryName != null)
-                    _Pill(p.categoryName!, AppColors.leafTint, AppColors.leafDark),
+                    _Pill(context.strings.categoryName(p.categoryName!),
+                        AppColors.leafTint, AppColors.leafDark),
                   p.isAvailable
-                      ? const _Pill('In stock', AppColors.citrusTint, AppColors.citrusDark)
-                      : const _Pill('Out of stock', AppColors.ink, Colors.white),
+                      ? _Pill(context.tr('In stock'), AppColors.citrusTint,
+                          AppColors.citrusDark)
+                      : _Pill(context.tr('Out of stock'), AppColors.ink,
+                          Colors.white),
                 ],
               ),
               const SizedBox(height: 14),
               Text(p.name, style: t.headlineMedium),
               const SizedBox(height: 8),
-              Text(money(p.price),
+              Text(
+                  money(p.price,
+                      locale: Localizations.localeOf(context).toString()),
                   style: t.headlineSmall?.copyWith(color: AppColors.leaf)),
               const SizedBox(height: 16),
-              Text(p.description.isEmpty ? 'No description yet.' : p.description,
-                  style: t.bodyLarge?.copyWith(color: const Color(0xFF444F45), height: 1.6)),
+              Text(
+                  p.description.isEmpty
+                      ? context.tr('No description yet.')
+                      : p.description,
+                  style: t.bodyLarge
+                      ?.copyWith(color: const Color(0xFF444F45), height: 1.6)),
               if (inCart > 0) ...[
                 const SizedBox(height: 16),
-                Text('$inCart already in your cart',
+                Text(
+                    context
+                        .tr('{count} already in your cart', {'count': inCart}),
                     style: t.bodySmall?.copyWith(color: AppColors.muted)),
               ],
             ]),
@@ -124,7 +137,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               QuantityStepper(
                 value: _qty,
                 buttonSize: 44,
-                onChanged: p.isAvailable ? (v) => setState(() => _qty = v) : null,
+                onChanged:
+                    p.isAvailable ? (v) => setState(() => _qty = v) : null,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -134,8 +148,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : Text(p.isAvailable ? 'Add to cart' : 'Unavailable'),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.4, color: Colors.white))
+                      : Text(p.isAvailable
+                          ? context.tr('Add to cart')
+                          : context.tr('Unavailable')),
                 ),
               ),
             ],
@@ -156,8 +173,10 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+        decoration:
+            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
         child: Text(text,
-            style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+            style: TextStyle(
+                color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
       );
 }
